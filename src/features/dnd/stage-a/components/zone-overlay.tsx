@@ -1,6 +1,7 @@
 "use client";
 
 // 판정 영역 띠. getZoneBands가 getDropZone과 같은 경계로 나눈다. 놓기 판정과 같은 dndCondition 결과로 불가를 표시한다
+import { type ZoneKind, zoneLabels, zoneTone } from "@/features/dnd/config/study";
 import { type DropZone, type OverRect, getZoneBands } from "@/features/dnd/stage-a/utils/drop-zone";
 
 export type ZoneViewState = {
@@ -10,13 +11,8 @@ export type ZoneViewState = {
   isInvalidChildDrop: boolean;
 };
 
-const labels: Record<DropZone, string> = { top: "앞", middle: "안", bottom: "뒤", firstChild: "첫 자식" };
-// [현재 띠, 나머지 띠]
-const tone = {
-  sky: ["bg-sky-500/50", "bg-sky-500/15"],
-  emerald: ["bg-emerald-500/50", "bg-emerald-500/15"],
-  rose: ["bg-rose-500/50", "bg-rose-500/15"],
-} as const;
+// 판정 구역을 비교 띠와 같은 이름·색으로 보여 준다. 첫 자식은 안으로의 한 갈래라 이름만 따로 둔다
+const kindOf: Record<DropZone, ZoneKind> = { top: "before", middle: "inside", bottom: "after", firstChild: "inside" };
 
 export function ZoneOverlay({ rect, zone, isInvalidDrop, isInvalidChildDrop }: ZoneViewState) {
   return (
@@ -33,9 +29,9 @@ export function ZoneOverlay({ rect, zone, isInvalidDrop, isInvalidChildDrop }: Z
       }}
     >
       {getZoneBands(rect.height).map((band) => {
-        const child = band.zone === "middle" || band.zone === "firstChild";
-        const blocked = isInvalidDrop || (child && isInvalidChildDrop);
-        const color = blocked ? tone.rose : child ? tone.emerald : tone.sky;
+        const kind = kindOf[band.zone];
+        const blocked = isInvalidDrop || (kind === "inside" && isInvalidChildDrop);
+        const color = zoneTone[blocked ? "blocked" : kind];
         const current = band.zone === zone;
         return (
           <div
@@ -43,7 +39,7 @@ export function ZoneOverlay({ rect, zone, isInvalidDrop, isInvalidChildDrop }: Z
             className={`absolute inset-x-0 flex items-center justify-end pr-1 text-[10px] leading-none text-foreground ${color[current ? 0 : 1]}`}
             style={{ top: band.start, height: band.end - band.start }}
           >
-            {current && (blocked ? "불가" : labels[band.zone])}
+            {current && (blocked ? zoneLabels.blocked : band.zone === "firstChild" ? "첫 자식" : zoneLabels[kind])}
           </div>
         );
       })}

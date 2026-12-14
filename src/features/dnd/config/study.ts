@@ -44,3 +44,13 @@ export const treeDndZones = [
   { name: "React Aria", basis: "코드", edgePx: 5, container: [["before", 5], ["inside", 90], ["after", 5]], leaf: [["before", 50], ["after", 50]] },
 ] as const;
 export const zoneLabels = { before: "위로", inside: "안으로", after: "아래로", blocked: "불가" } as const;
+// [현재 띠, 나머지 띠]. 데모 위 띠(stage-a)와 비교 띠가 같이 쓴다
+export const zoneTone: Record<ZoneKind, readonly [string, string]> = {
+  before: ["bg-sky-500/50", "bg-sky-500/15"],
+  after: ["bg-sky-500/50", "bg-sky-500/15"],
+  inside: ["bg-emerald-500/50", "bg-emerald-500/15"],
+  blocked: ["bg-rose-500/50", "bg-rose-500/15"],
+};
+// 근거: Pragmatic attach-instruction.js의 mode 'expanded', headless-tree getDropTarget의 ExpandedFolder
+export const expandedZonesNote =
+  "위 띠는 접힌 행 기준입니다. 펼친 행에서는 Pragmatic과 headless-tree 모두 아래로 구간이 없고, 위 25%(headless-tree는 30%)만 위로, 나머지는 안으로입니다. React Aria의 펼친 행은 확인하지 않았습니다.";

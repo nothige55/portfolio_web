@@ -2,16 +2,9 @@
 
 import { type PointerEvent, useState } from "react";
 
-import { treeDndZones, type ZoneKind, zoneLabels } from "../config/study";
+import { expandedZonesNote, treeDndZones, type ZoneKind, zoneLabels, zoneTone } from "../config/study";
 
 const BAR_PX = 48;
-// [현재 띠, 나머지 띠]. 판정 영역 띠(stage-a)와 같은 팔레트
-const tone: Record<ZoneKind, readonly [string, string]> = {
-  before: ["bg-sky-500/50", "bg-sky-500/15"],
-  after: ["bg-sky-500/50", "bg-sky-500/15"],
-  inside: ["bg-emerald-500/50", "bg-emerald-500/15"],
-  blocked: ["bg-rose-500/50", "bg-rose-500/15"],
-};
 
 type Zone = (typeof treeDndZones)[number];
 
@@ -62,7 +55,7 @@ function Group({ title, kind }: { title: string; kind: "container" | "leaf" }) {
                 {segs.map((s) => (
                   <div
                     key={s.start}
-                    className={`absolute inset-x-0 motion-safe:transition-colors ${tone[s.kind][s === hit ? 0 : 1]}`}
+                    className={`absolute inset-x-0 motion-safe:transition-colors ${zoneTone[s.kind][s === hit ? 0 : 1]}`}
                     style={{ top: s.start, height: s.end - s.start }}
                   />
                 ))}
@@ -95,7 +88,10 @@ function Group({ title, kind }: { title: string; kind: "container" | "leaf" }) {
 export function ZoneCompare() {
   return (
     <div className="space-y-8">
-      <Group title="자식을 받는 행(날짜)" kind="container" />
+      <div className="space-y-2">
+        <Group title="자식을 받는 행(접힌 날짜)" kind="container" />
+        <p className="text-xs text-muted-foreground">{expandedZonesNote}</p>
+      </div>
       <Group title="자식을 못 받는 행(장소)" kind="leaf" />
     </div>
   );
