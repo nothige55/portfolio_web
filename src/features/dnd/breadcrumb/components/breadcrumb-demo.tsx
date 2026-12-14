@@ -5,8 +5,9 @@
 // 행·breadcrumb·경계 라벨은 원본처럼 PlannerNodeLabel(Day 달력·폴더·장소 핀 아이콘)을 같이 쓴다
 
 import { ChevronDown, Mouse, ZoomIn } from "lucide-react";
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import { DemoHint } from "@/components/ui/demo-hint";
 
 import { breadcrumbSeed, BREADCRUMB_ROOT_ID as ROOT_PATH_ID } from "@/features/dnd/breadcrumb/data/breadcrumb-seed";
@@ -51,7 +52,10 @@ function Label({ node }: { node: FlattenedPlannerNode }) {
   );
 }
 
-export function BreadcrumbDemo() {
+// 슬로모션 자동 스크롤 속도(px/초)
+const SLOWMO_SPEED = 12;
+
+export function BreadcrumbDemo({ xray = false }: { xray?: boolean }) {
   const itemElements = useRef(new Map<string, HTMLElement>());
   const getItemElement = useCallback((id: string) => itemElements.current.get(id) ?? null, []);
   const { scrollContainerRef, topItemId, updateTopItem } = useBreadcrumbScroll({
@@ -61,6 +65,25 @@ export function BreadcrumbDemo() {
   // 처음 스크롤하거나 누르면 안내를 걷는다.
   const lensRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
+  const [xrayOn, setXrayOn] = useState(true);
+  const [slowmo, setSlowmo] = useState(false);
+  const showXray = xray && xrayOn;
+
+  // 슬로모션: 소수 px을 자체 누적해 정수 scrollTop 브라우저에서도 같은 속도로 내려간다
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!slowmo || !el) return;
+    let pos = el.scrollTop;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      pos += (SLOWMO_SPEED * (now - last)) / 1000;
+      last = now;
+      el.scrollTop = pos;
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) setSlowmo(false);
+      else raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [slowmo, scrollContainerRef]);
   const ancestors = useMemo(
     () => getBreadcrumbAncestors(topItemId, ROOT_PATH_ID, tree.entityMap),
     [topItemId],
@@ -76,7 +99,7 @@ export function BreadcrumbDemo() {
               <nav
                 aria-label={main ? "현재 일정 경로" : undefined}
                 // 렌즈는 막대 한 줄만 비추므로 아래 구분선이 테두리처럼 보여 뺀다
-                className={`pointer-events-none sticky z-40 flex items-center gap-1 overflow-hidden bg-card pr-4 ${main ? "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-['']" : ""}`}
+                className={`pointer-events-none sticky z-40 flex items-center gap-1 overflow-hidden bg-card pr-4 ${main ? "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-['']" : ""}${main && showXray ? " outline outline-1 -outline-offset-1 outline-rose-400/50" : ""}`}
                 style={{ ...ROW_STYLE, top: 0, marginBottom: -DND_ROW_HEIGHT, paddingLeft: LABEL_START }}
               >
                 {ancestors.map((a, i) => (
@@ -109,7 +132,7 @@ export function BreadcrumbDemo() {
                     }}
                     role="treeitem"
                     aria-selected={false}
-                    className="relative flex items-center"
+                    className={`relative flex items-center${main && showXray ? ` border-b border-dashed border-foreground/30${node.pathId === topItemId ? " bg-rose-500/10" : ""}` : ""}`}
                     style={{ ...ROW_STYLE, paddingLeft: getPlannerRowIndentation(node.depth) + LABEL_START }}
                   >
                     {boundary ? (
@@ -136,6 +159,34 @@ export function BreadcrumbDemo() {
 
   return (
     <div className="mx-auto flex w-full max-w-80 flex-col gap-3">
+      {xray ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={xrayOn}
+            onClick={() => setXrayOn((v) => !v)}
+            className="flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span
+              aria-hidden="true"
+              className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors motion-reduce:transition-none ${xrayOn ? "bg-rose-500" : "bg-foreground/20"}`}
+            >
+              <span className={`size-4 rounded-full bg-background transition-transform motion-reduce:transition-none ${xrayOn ? "translate-x-4" : ""}`} />
+            </span>
+            엑스레이
+          </button>
+          <Button variant="outline" size="sm" onClick={() => { setSlowmo(false); scrollContainerRef.current?.scrollBy(0, -1); }}>
+            1px ▲
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => { setSlowmo(false); scrollContainerRef.current?.scrollBy(0, 1); }}>
+            1px ▼
+          </Button>
+          <Button variant="outline" size="sm" aria-pressed={slowmo} onClick={() => setSlowmo((v) => !v)} className="motion-reduce:hidden">
+            슬로모션
+          </Button>
+        </div>
+      ) : null}
       {/* 막대가 작아 안 보이므로 패널 맨 위 1행(브레드크럼 막대 자리)을 1.5배로 비추는 실시간 렌즈. 스크린리더는 원본을 읽는다 */}
       <div aria-hidden="true" className="relative rounded-xl bg-card py-3 shadow-sm ring-1 ring-black/5">
         <p className="flex items-center gap-1.5 px-4 font-mono text-xs text-muted-foreground">
@@ -174,9 +225,20 @@ export function BreadcrumbDemo() {
             }}
             onPointerDownCapture={() => setTouched(true)}
             onKeyDownCapture={() => setTouched(true)}
+            onWheel={xray ? () => setSlowmo(false) : undefined}
+            onTouchStart={xray ? () => setSlowmo(false) : undefined}
           >
             {renderList("main")}
           </div>
+          {showXray ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 z-[60] h-px bg-rose-500"
+              style={{ top: DND_ROW_HEIGHT }}
+            >
+              <span className="absolute bottom-px left-1 font-mono text-[10px] leading-none text-rose-600">기준선</span>
+            </div>
+          ) : null}
           <DemoHint
             text="목록을 스크롤해 보세요"
             icon={<Mouse />}
