@@ -376,3 +376,14 @@ export const authFlow = [
 ] as const;
 export const authFlowNote =
   "인증 실패가 쌓이면 계정이 아니라 기기 단위로 잠급니다.";
+
+// /studies/hand-coverage 요약.
+export const handCoverageSummary = {
+  problem:
+    "가입 화면이 손 모양을 확인하지 않고 프레임을 저장해, 잘못된 이름표가 붙은 샘플이 학습에 들어갔습니다. 손바닥 샘플은 각도도 한쪽에 몰렸습니다.",
+  decision:
+    "손 모양 인식기로 요청한 손 모양과 같은 프레임만 저장하고, 손바닥은 좌우·위아래 각도로 나눈 5×3 격자의 칸마다 2장씩 모읍니다.",
+  basis:
+    "처음 ±90° 격자는 가운데 줄 3칸만 찼습니다. 인식이 유지되는 한계를 재서 격자를 좌우 ±25°, 위아래 ±27°로 좁혔습니다.",
+};
+
