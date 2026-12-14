@@ -18,11 +18,12 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { createPortal } from "react-dom";
 
 import { type LegacyItem, type LegacyReorder, sortedChildren } from "@/features/dnd/data/legacy-items";
+import { ZoneOverlay, type ZoneViewState } from "@/features/dnd/stage-a/components/zone-overlay";
 import { PlanLabel } from "@/features/dnd/stage-a/components/plan-label";
 import calcNewPosition from "@/features/dnd/stage-a/utils/calc-new-position";
 import determineNewParentPathId from "@/features/dnd/stage-a/utils/determine-new-parent-path-id";
 import dndCondition from "@/features/dnd/stage-a/utils/dnd-condition";
-import type { DropZone } from "@/features/dnd/stage-a/utils/drop-zone";
+import { type DropZone, getDropZone } from "@/features/dnd/stage-a/utils/drop-zone";
 import {
   DND_INDENT_WIDTH,
   DND_ROW_HEIGHT,
@@ -34,36 +35,15 @@ const INDENT_PER_LEVEL = DND_INDENT_WIDTH;
 const BASE_INDENT = DND_TOGGLE_WIDTH; // 펼침 칸 너비 = 루트 라벨 시작점
 const ROW_HEIGHT = DND_ROW_HEIGHT;
 
-type OverRect = { top: number; left: number; width: number; height: number };
-
-function getFinalDropPosition(rect: OverRect, mouseY: number): DropZone | null {
-  const mouseYDelta = mouseY - rect.top;
-
-  if (mouseYDelta < 0 || mouseYDelta === rect.height) {
-    return null;
-  }
-  if (rect.height > 30 && mouseYDelta >= 20 && mouseYDelta < 30) {
-    return "firstChild";
-  }
-  if (mouseYDelta >= 10 && mouseYDelta <= rect.height - 10) {
-    return "middle";
-  }
-  if (mouseYDelta > rect.height - 10 && mouseYDelta < rect.height) {
-    return "bottom";
-  }
-  if (mouseYDelta < 10 || mouseYDelta > rect.height) {
-    return "top";
-  } // dnd-kit 충돌감지 알고리즘때문에 -1,0,30이 튀어나옴
-  return null;
-}
-
 export function SortableContainer({
   items,
   onReorder,
+  showZones,
   children,
 }: {
   items: readonly LegacyItem[];
   onReorder: (reorder: LegacyReorder) => void;
+  showZones?: boolean;
   children: ReactNode;
 }) {
   const [dropIndicatorStyle, setDropIndicatorStyle] = useState<CSSProperties | null>(null);
@@ -72,6 +52,8 @@ export function SortableContainer({
   const [isLastSibling, setIsLastSibling] = useState(false);
 
   const [position, setPosition] = useState<DropZone | null>(null);
+  // 판정 영역 띠용: 지금 over 행의 rect와 불가 판정
+  const [zoneView, setZoneView] = useState<ZoneViewState | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -127,13 +109,14 @@ export function SortableContainer({
 
     if (!over || active.id === over.id) {
       setDropIndicatorStyle(null);
+      setZoneView(null);
       return;
     }
 
     const overItem = items.find((item) => item.pathId === over.id);
     if (!overItem) return;
 
-    const finalPosition = getFinalDropPosition(over.rect, currentMouseY.current);
+    const finalPosition = getDropZone(over.rect, currentMouseY.current);
     const mouseXDelta = currentMouseX.current - over.rect.left;
     const hierarchy = Math.floor((mouseXDelta - BASE_INDENT) / INDENT_PER_LEVEL) + 1;
 
@@ -143,6 +126,14 @@ export function SortableContainer({
     const overIndent = (overItem.hierarchy - 1) * INDENT_PER_LEVEL + BASE_INDENT;
 
     setPosition(finalPosition);
+    if (showZones) {
+      const { isInvalidDrop, isInvalidChildDrop } = dndCondition({
+        activeId: String(active.id),
+        overId: String(over.id),
+        items,
+      });
+      setZoneView({ rect: over.rect, zone: finalPosition, isInvalidDrop, isInvalidChildDrop });
+    }
 
     // 수정: 원본은 setIsLastSibling 직후 같은 핸들러에서 state를 읽어 한 박자 늦은 값으로 선을 그렸다
     const siblings = sortedChildren(items, overItem.parentPathId ?? "");
@@ -187,6 +178,7 @@ export function SortableContainer({
 
   const resetDrag = () => {
     setDropIndicatorStyle(null);
+    setZoneView(null);
     setActiveItem(null);
   };
 
@@ -269,6 +261,7 @@ export function SortableContainer({
       {children}
       {/* 수정: fixed는 transform이 걸린 조상(홈의 GSAP 연출) 안에서는 뷰포트가 아니라 그 조상 기준이 된다. body로 내보내 항상 뷰포트 좌표로 그린다 */}
       {dropIndicatorStyle && createPortal(<div style={dropIndicatorStyle} />, document.body)}
+      {showZones && zoneView && createPortal(<ZoneOverlay {...zoneView} />, document.body)}
       {activeItem &&
         createPortal(
           <div

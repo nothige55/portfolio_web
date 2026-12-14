@@ -19,6 +19,8 @@ export type DemoProps = {
   // 트리가 바뀔 때마다 현재 구조를 알려 준다(지도를 같은 순서로 그리려고)
   onRowsChange?: (rows: readonly RouteRow[]) => void;
   aside?: React.ReactNode;
+  // 판정 영역 띠를 겹쳐 그린다. 지금은 stage-a만 쓴다
+  showZones?: boolean;
 };
 
 export const seedRows: readonly RouteRow[] = jejuSeed.map(({ pathId, parentPathId, position }) => ({

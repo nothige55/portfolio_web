@@ -376,3 +376,20 @@ export const authFlow = [
 ] as const;
 export const authFlowNote =
   "인증 실패가 쌓이면 계정이 아니라 기기 단위로 잠급니다.";
+
+// /studies/hand-coverage 요약.
+export const handCoverageSummary = {
+  problem:
+    "가입 화면이 손 모양을 확인하지 않고 프레임을 저장해, 잘못된 이름표가 붙은 샘플이 학습에 들어갔습니다. 손바닥 샘플은 각도도 한쪽에 몰렸습니다.",
+  decision:
+    "손 모양 인식기로 요청한 손 모양과 같은 프레임만 저장하고, 손바닥은 좌우·위아래 각도로 나눈 5×3 격자의 칸마다 2장씩 모읍니다.",
+  basis:
+    "처음 ±90° 격자는 가운데 줄 3칸만 찼습니다. 인식이 유지되는 한계를 재서 격자를 좌우 ±25°, 위아래 ±27°로 좁혔습니다.",
+};
+
+// /next 목차형 홈 카드. 데모 미리보기는 아직 없다.
+export const studies = [
+  { href: "/studies/tree-dnd", project: "Trego", title: "트리 드래그 앤 드롭 판정", problem: "같은 포인터 위치가 앞인지, 안인지, 놓을 수 없는 곳인지 놓기 전에 알려야 합니다.", result: "삽입선에서 미리보기로, 다시 지도까지 반응하는 방식으로 세 번 바꿨고, 라이브러리 세 개와 판정 방식을 비교했습니다." },
+  { href: "/studies/breadcrumb", project: "Trego", title: "스크롤 문맥 breadcrumb", problem: "행 높이가 제각각이고 접히는 트리에서, 스크롤하면 지금 위치를 잃습니다.", result: "라벨이 사라지는 순간에만 경로가 이어받게 하고, 1~8px 단위로 스크롤하며 회귀 두 개를 고쳤습니다." },
+  { href: "/studies/hand-coverage", project: "SurgiAuth", title: "손 각도 수집 격자", problem: "인식 한계 밖의 각도를 요구하면 수집 격자가 끝내 차지 않습니다.", result: "인식 한계를 재서 격자를 ±25°·±27°로 좁히고, 손 모양이 맞는 프레임만 저장했습니다." },
+] as const;
