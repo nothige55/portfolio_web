@@ -17,7 +17,7 @@ import { SortableContainer } from "@/features/dnd/stage-a/components/sortable-co
 
 const initialItems = () => withHierarchy(toLegacyItems(jejuSeed));
 
-export function StageADemo({ onRowsChange, aside }: DemoProps) {
+export function StageADemo({ onRowsChange, aside, showZones }: DemoProps) {
   const [items, setItems] = useState(initialItems);
   // 처음으로를 누르면 행마다 가진 펼침 상태까지 새로 시작하도록 key를 바꾼다
   const [version, setVersion] = useState(0);
@@ -37,6 +37,7 @@ export function StageADemo({ onRowsChange, aside }: DemoProps) {
       <SortableContainer
         key={version}
         items={items}
+        showZones={showZones}
         onReorder={(reorder) => setItems((current) => applyLegacyReorder(current, reorder))}
       >
         {root &&

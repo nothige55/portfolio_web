@@ -33,7 +33,7 @@ const demos = {
 } satisfies Record<Chapter["id"], unknown>;
 
 // 트리 옆 지도 칸에 공유 지도를 붙이고, 트리가 바뀌면 같은 순서로 지도를 다시 그린다
-export function DemoSlot({ id }: { id: Chapter["id"] }) {
+export function DemoSlot({ id, showZones }: { id: Chapter["id"]; showZones?: boolean }) {
   // 마운트 때 한 번만 고른다. 렌더 중에 바뀌면 컴포넌트 타입이 달라져 데모 상태가 초기화된다
   const [Demo] = useState(() => loaded[id] ?? demos[id]);
   // 다음 단계로 처음 넘어갈 때 바로 그릴 수 있게 미리 받는다
@@ -45,5 +45,5 @@ export function DemoSlot({ id }: { id: Chapter["id"] }) {
   const { setRows, setDragPreview } = shared;
   // 이전 단계에서 드래그하다 끊긴 미리보기가 새 단계 지도에 남지 않게 지운다
   useEffect(() => setDragPreview(null), [setDragPreview]);
-  return <Demo onRowsChange={setRows} onDragPreview={setDragPreview} aside={<SharedMapSlot />} />;
+  return <Demo onRowsChange={setRows} onDragPreview={setDragPreview} aside={<SharedMapSlot />} showZones={showZones} />;
 }

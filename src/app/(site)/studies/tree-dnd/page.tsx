@@ -5,6 +5,7 @@ import { StudySummary } from "@/components/ui/study-summary";
 import { site } from "@/config/site";
 import { ChapterSection } from "@/features/dnd/components/chapter-section";
 import { StageTabs } from "@/features/dnd/components/stage-tabs";
+import { ZoneCompare } from "@/features/dnd/components/zone-compare";
 import { chapters, dragProblems } from "@/features/dnd/config/chapters";
 import {
   treeDndAlternatives,
@@ -101,7 +102,10 @@ export default function TreeDndStudyPage() {
             낸 드롭 위치만 바꿔 넣었습니다.
           </p>
         </div>
-        <div className="mx-auto mt-4 max-w-[900px] overflow-x-auto">
+        <div className="mx-auto mt-6 max-w-[900px]">
+          <ZoneCompare />
+        </div>
+        <div className="mx-auto mt-8 max-w-[900px] overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b">

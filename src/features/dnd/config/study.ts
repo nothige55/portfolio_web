@@ -33,3 +33,14 @@ export const treeDndChecks = [
   "비교 프로토타입은 세 라이브러리에 같은 데이터와 같은 규칙 함수를 얹고, 같은 테스트 11개를 통과시켰습니다.",
   "Pragmatic의 판정 영역은 합성 드래그 이벤트로 행 높이 비율을 쟀습니다.",
 ] as const;
+
+// 행 높이 비율(%) 기준 판정 띠. 근거: tree-dnd-compare/NOTES.md, stage-a drop-zone(30px 행에서 10px = 33%)
+// edgePx: 위·아래 띠를 비율이 아니라 고정 px로 그린다(React Aria는 가장자리 5px)
+export type ZoneKind = "before" | "inside" | "after" | "blocked";
+export const treeDndZones = [
+  { name: "Trego V1~V3", basis: "코드", container: [["before", 33], ["inside", 34], ["after", 33]], leaf: [["before", 33], ["blocked", 34], ["after", 33]] },
+  { name: "Pragmatic", basis: "합성 드래그로 측정", container: [["before", 25], ["inside", 50], ["after", 25]], leaf: [["before", 25], ["blocked", 50], ["after", 25]] },
+  { name: "headless-tree", basis: "측정과 코드", container: [["before", 30], ["inside", 40], ["after", 30]], leaf: [["before", 50], ["after", 50]] },
+  { name: "React Aria", basis: "코드", edgePx: 5, container: [["before", 5], ["inside", 90], ["after", 5]], leaf: [["before", 50], ["after", 50]] },
+] as const;
+export const zoneLabels = { before: "위로", inside: "안으로", after: "아래로", blocked: "불가" } as const;
