@@ -223,8 +223,9 @@ export function BreadcrumbDemo({ xray = false }: { xray?: boolean }) {
               if (lensRef.current) lensRef.current.scrollTop = e.currentTarget.scrollTop;
               if (e.currentTarget.scrollTop > 0) setTouched(true);
             }}
-            onPointerDownCapture={() => setTouched(true)}
-            onKeyDownCapture={() => setTouched(true)}
+            // 스크롤바 끌기·키보드 스크롤은 wheel/touch가 아니라서 여기서 슬로모션을 멈춘다
+            onPointerDownCapture={() => { setTouched(true); setSlowmo(false); }}
+            onKeyDownCapture={() => { setTouched(true); setSlowmo(false); }}
             onWheel={xray ? () => setSlowmo(false) : undefined}
             onTouchStart={xray ? () => setSlowmo(false) : undefined}
           >
