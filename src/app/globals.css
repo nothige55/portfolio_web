@@ -290,3 +290,22 @@
 @media (prefers-reduced-motion: no-preference) {
   .hint-ping { animation: hint-ping 1.8s ease-out infinite; }
 }
+
+/* 홈 시안(/next) 전용 바탕. 순백 대신 브랜드 파랑 쪽으로 살짝 물든 종이색이고, 스터디 구역만 화면 폭 파랑 띠를 두른다.
+   다른 페이지 토큰을 건드리지 않게 .paper가 있을 때만 바꾸고, 밝은 테마로 고정한다. */
+:root:has(.paper) {
+  color-scheme: light;
+  --background: #f3f5f8;
+  --foreground: #16202c;
+  --card: #ffffff;
+  --card-foreground: #16202c;
+  --popover: #ffffff;
+  --popover-foreground: #16202c;
+  --muted: #e8ecf1;
+  --muted-foreground: #5b6878;
+  --border: #dce2e9;
+}
+/* 화면 폭 띠(w-screen)가 스크롤바 폭만큼 넘치는 걸 막는다 */
+:root:has(.paper) body {
+  overflow-x: clip;
+}
