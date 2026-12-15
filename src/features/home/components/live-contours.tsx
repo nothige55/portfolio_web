@@ -80,8 +80,7 @@ export function LiveContours({ tone = "onBlue", reveal = false }: { tone?: keyof
         return;
       }
       // 가장자리 링은 항상 아래로 둬서 모든 경계가 닫힌 루프가 되게 한다
-      for (let i = 0; i <= cols; i++) { revField[i] = 0; revField[rows * stride + i] = 0; }
-      for (let j = 0; j <= rows; j++) { revField[j * stride] = 0; revField[j * stride + cols] = 0; }
+      padLow(revField, cols, rows, 0);
       revSegs.length = 0;
       marchingSquares(revField, cols, rows, REVEAL_LEVEL, CELL, revSegs);
       const loops = chainLoops(revSegs);
