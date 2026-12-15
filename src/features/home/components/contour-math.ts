@@ -65,3 +65,64 @@ export function marchingSquares(
     }
   }
 }
+
+/**
+ * marchingSquares가 낸 선분(x1,y1,x2,y2 …, start부터)을 끝점 해시로 이어 폴리라인으로 만든다.
+ * 닫힌 루프는 첫 점을 반복하지 않는다. 열린 선은 그대로 돌려준다.
+ */
+export function chainLoops(segs: ArrayLike<number>, start = 0, end = segs.length): number[][] {
+  const key = (x: number, y: number) => Math.round(x * 100) * 400003 + Math.round(y * 100);
+  const ends = new Map<number, number[]>();
+  const n = (end - start) / 4;
+  for (let i = 0; i < n; i++) {
+    const o = start + i * 4;
+    for (const k of [key(segs[o], segs[o + 1]), key(segs[o + 2], segs[o + 3])]) {
+      const l = ends.get(k);
+      if (l) l.push(i); else ends.set(k, [i]);
+    }
+  }
+  const used = new Uint8Array(n);
+  const loops: number[][] = [];
+  for (let i = 0; i < n; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    let o = start + i * 4;
+    const pts = [segs[o], segs[o + 1], segs[o + 2], segs[o + 3]];
+    const first = key(pts[0], pts[1]);
+    for (;;) {
+      const k = key(pts[pts.length - 2], pts[pts.length - 1]);
+      if (k === first) { pts.length -= 2; break; }
+      const next = ends.get(k)?.find((j) => !used[j]);
+      if (next === undefined) break;
+      used[next] = 1;
+      o = start + next * 4;
+      const forward = key(segs[o], segs[o + 1]) === k;
+      pts.push(forward ? segs[o + 2] : segs[o], forward ? segs[o + 3] : segs[o + 1]);
+    }
+    loops.push(pts);
+  }
+  return loops;
+}
+
+/** 격자 가장자리 한 겹을 v로 덮는다. v를 모든 레벨보다 낮게 주면 모든 등위 영역이 가장자리 안에서 닫힌다. */
+export function padLow(field: Float32Array, cols: number, rows: number, v: number): void {
+  const stride = cols + 1;
+  for (let i = 0; i <= cols; i++) { field[i] = v; field[rows * stride + i] = v; }
+  for (let j = 0; j <= rows; j++) { field[j * stride] = v; field[j * stride + cols] = v; }
+}
+
+/** 루프 점들을 중점 이차 베지어로 부드럽게 이은 SVG path 조각(닫힘). (dx,dy)만큼 평행이동. */
+export function loopsToPath(loops: number[][], dx = 0, dy = 0): string {
+  let d = "";
+  for (const l of loops) {
+    const m = l.length / 2;
+    if (m < 3) continue;
+    const X = (i: number) => l[(i % m) * 2] + dx, Y = (i: number) => l[(i % m) * 2 + 1] + dy;
+    d += `M${((X(0) + X(1)) / 2).toFixed(1)} ${((Y(0) + Y(1)) / 2).toFixed(1)}`;
+    for (let i = 1; i <= m; i++) {
+      d += `Q${X(i).toFixed(1)} ${Y(i).toFixed(1)} ${((X(i) + X(i + 1)) / 2).toFixed(1)} ${((Y(i) + Y(i + 1)) / 2).toFixed(1)}`;
+    }
+    d += "Z";
+  }
+  return d;
+}
