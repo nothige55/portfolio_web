@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BreadcrumbScene, HandCoverageScene, TreeDndScene } from "@/features/home/components/study-scenes";
 import { cn } from "@/lib/utils";
 
 type Study = {
@@ -11,10 +11,55 @@ type Study = {
   title: string;
   problem: string;
   result: string;
-  image: string;
+  scene: "tree-dnd" | "breadcrumb" | "hand-coverage";
   imageAlt: string;
-  imagePosition?: string;
 };
+
+const SCENES = { "tree-dnd": TreeDndScene, breadcrumb: BreadcrumbScene, "hand-coverage": HandCoverageScene };
+
+// lg 미만은 카드가 세로로 쌓여 모두 펼친 상태라, 화면에 보이는 카드만 재생한다. 탭이 숨겨지면 멈춘다
+function useVisiblePlaying() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    const onVis = () => setTabVisible(!document.hidden);
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+  return { ref, inView, tabVisible };
+}
+
+function StudyScene({ scene, alt, active }: { scene: Study["scene"]; alt: string; active: boolean }) {
+  const { ref, inView, tabVisible } = useVisiblePlaying();
+  const Scene = SCENES[scene];
+  // lg 이상은 펼친 카드만, 미만은 화면에 보이는 카드만 재생
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className="absolute inset-0 transition-transform duration-300 group-hover/card:scale-[1.02]"
+    >
+      <Scene playing={tabVisible && (wide ? active : inView)} />
+      <span className="sr-only">{alt}</span>
+    </div>
+  );
+}
 
 export function StudyExpandCards({
   studies,
@@ -43,14 +88,7 @@ export function StudyExpandCards({
             )}
           >
             <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-muted lg:aspect-auto lg:flex-1">
-              <Image
-                src={s.image}
-                alt={s.imageAlt}
-                fill
-                sizes="(min-width: 1024px) 660px, 100vw"
-                style={{ objectPosition: s.imagePosition ?? "left top" }}
-                className="object-cover transition-transform duration-300 group-hover/card:scale-[1.02]"
-              />
+              <StudyScene scene={s.scene} alt={s.imageAlt} active={i === active} />
             </div>
             <div className="min-w-0 space-y-1 px-1">
               <p className="font-mono text-xs text-brand-ink">{s.project}</p>

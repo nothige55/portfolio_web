@@ -404,9 +404,9 @@ export const handCoverageSummary = {
     "처음 ±90° 격자는 가운데 줄 3칸만 찼습니다. 인식이 유지되는 한계를 재서 격자를 좌우 ±25°, 위아래 ±27°로 좁혔습니다.",
 };
 
-// /next 홈 스터디 카드. 이미지는 public/studies의 데모 동작 장면 2배율 캡처다.
+// /next 홈 스터디 카드. scene은 features/home/components/study-scenes의 미니 장면 이름이다.
 export const studies = [
-  { href: "/studies/tree-dnd", image: "/studies/tree-dnd.png", imagePosition: "left top", imageAlt: "동문시장을 공항과 이호테우 사이로 끌어 삽입선이 그어진 일정 트리와 지도", project: "Trego", title: "트리 드래그 앤 드롭 판정", problem: "같은 포인터 위치가 앞인지, 안인지, 놓을 수 없는 곳인지 놓기 전에 알려야 합니다.", result: "삽입선에서 미리보기로, 다시 지도까지 반응하는 방식으로 세 번 바꿨고, 라이브러리 세 개와 판정 방식을 비교했습니다." },
-  { href: "/studies/breadcrumb", image: "/studies/breadcrumb.png", imagePosition: "center top", imageAlt: "스크롤한 트리 위에 서귀포 / 8월 14일 경로가 확대되어 보이는 breadcrumb 데모", project: "Trego", title: "스크롤 문맥 breadcrumb", problem: "행 높이가 제각각이고 접히는 트리에서, 스크롤하면 지금 위치를 잃습니다.", result: "라벨이 사라지는 순간에만 경로가 이어받게 하고, 1~8px 단위로 스크롤하며 회귀 두 개를 고쳤습니다." },
-  { href: "/studies/hand-coverage", image: "/studies/hand-coverage.png", imagePosition: "center", imageAlt: "30장 중 17장을 모은 손 각도 5×3 수집 격자", project: "SurgiAuth", title: "손 각도 수집 격자", problem: "인식 한계 밖의 각도를 요구하면 수집 격자가 끝내 차지 않습니다.", result: "인식 한계를 재서 격자를 ±25°·±27°로 좁히고, 손 모양이 맞는 프레임만 저장했습니다." },
+  { href: "/studies/tree-dnd", scene: "tree-dnd", imageAlt: "일정 트리에서 행을 끌면 대상 행의 위쪽 앞, 가운데 안, 아래쪽 뒤 구역에 따라 삽입선이나 테두리가 나타나고, 놓을 수 없는 곳은 불가로 표시되는 장면", project: "Trego", title: "트리 드래그 앤 드롭 판정", problem: "같은 포인터 위치가 앞인지, 안인지, 놓을 수 없는 곳인지 놓기 전에 알려야 합니다.", result: "삽입선에서 미리보기로, 다시 지도까지 반응하는 방식으로 세 번 바꿨고, 라이브러리 세 개와 판정 방식을 비교했습니다." },
+  { href: "/studies/breadcrumb", scene: "breadcrumb", imageAlt: "트리가 스크롤되어 라벨 행이 위로 사라지는 순간 고정 경로가 제주도에서 서귀포 / 8월 14일로 바뀌는 장면", project: "Trego", title: "스크롤 문맥 breadcrumb", problem: "행 높이가 제각각이고 접히는 트리에서, 스크롤하면 지금 위치를 잃습니다.", result: "라벨이 사라지는 순간에만 경로가 이어받게 하고, 1~8px 단위로 스크롤하며 회귀 두 개를 고쳤습니다." },
+  { href: "/studies/hand-coverage", scene: "hand-coverage", imageAlt: "커서가 5×3 각도 격자의 칸을 지나며 칸마다 2장씩 채우고, 인식 한계 밖으로 나가면 칸이 차지 않는 장면. 30장 중 17장 수집", project: "SurgiAuth", title: "손 각도 수집 격자", problem: "인식 한계 밖의 각도를 요구하면 수집 격자가 끝내 차지 않습니다.", result: "인식 한계를 재서 격자를 ±25°·±27°로 좁히고, 손 모양이 맞는 프레임만 저장했습니다." },
 ] as const;
