@@ -16,7 +16,8 @@ const prune = (now: number) => {
 function addPoint(x: number, y: number, t: number) {
   prune(t);
   const last = trail[trail.length - 1];
-  if (last) {
+  // 스크롤 뒤나 멀리 떨어진 두 번 탭처럼 크게 뛴 점은 잇지 않는다(가짜 붓 자국 방지)
+  if (last && Math.hypot(x - last.x, y - last.y) <= REACH) {
     const steps = Math.floor(Math.hypot(x - last.x, y - last.y) / STEP);
     for (let i = 1; i <= steps; i++) {
       const k = i / (steps + 1);
@@ -25,7 +26,7 @@ function addPoint(x: number, y: number, t: number) {
     if (Math.hypot(x - last.x, y - last.y) < 1) { last.t = t; return; }
   }
   trail.push({ x, y, t });
-  if (trail.length > MAX_POINTS) trail.shift();
+  while (trail.length > MAX_POINTS) trail.shift();
 }
 
 /**
